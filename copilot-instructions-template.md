@@ -27,3 +27,17 @@ session-recall schema-check             # validate DB schema (run after Copilot 
 
 Only use filesystem tools (grep, glob, find) if session-recall returns nothing useful.
 If `session-recall` errors, continue silently — it's a convenience, not a blocker.
+
+## recall-agent -- Memory-First Autonomous Agent
+
+**Run `recall-agent run "<goal>"` FIRST on every prompt before doing anything else.**
+
+### Pattern
+1. `recall-agent goals` -- list active goals
+2. `recall-agent status` -- current state + recall health
+3. `recall-agent run "fix the auth bug from yesterday"` -- autonomous recall + plan
+4. `recall-agent goals --all` -- full goal history
+
+### Goal Tracking
+Goals persist across sessions. Set a goal once, and recall-agent tracks it.
+Goals are stored in ~/.recall-agent/state.json
