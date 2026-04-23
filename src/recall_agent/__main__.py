@@ -20,6 +20,10 @@ def main() -> None:
     p_goals = sub.add_parser("goals", help="List tracked goals")
     p_goals.add_argument("--all", action="store_true")
     p_goals.add_argument("--json", action="store_true")
+    p_diff = sub.add_parser("diff", help="Diff two sessions")
+    p_diff.add_argument("session1_id", help="First session ID")
+    p_diff.add_argument("session2_id", help="Second session ID")
+    p_diff.add_argument("--json", action="store_true")
     args = parser.parse_args()
     if not args.command:
         parser.print_help()
@@ -62,6 +66,23 @@ def main() -> None:
             elif isinstance(health, dict):
                 dims = health.get("dimensions", [])
                 print(f"Recall health: {len(dims)} dimensions")
+        sys.exit(0)
+
+    elif args.command == "diff":
+        from .diff import SessionDiff
+        recall = RecallClient()
+        s1 = recall.show(args.session1_id, full=True)
+        s2 = recall.show(args.session2_id, full=True)
+        diff = SessionDiff.diff_sessions(s1, s2)
+        if args.json:
+            import json
+            print(json.dumps(diff, indent=2))
+        else:
+            print(f"Session {diff['session1_id']} vs {diff['session2_id']}:")
+            print(f"  Turn delta: {diff['turn_delta']:+d}")
+            print(f"  Files added: {', '.join(diff['file_diff']['added']) or 'none'}")
+            print(f"  Files removed: {', '.join(diff['file_diff']['removed']) or 'none'}")
+            print(f"  Files in common: {', '.join(diff['file_diff']['common']) or 'none'}")
         sys.exit(0)
 
     print(f"recall-agent: {args.command} called")
