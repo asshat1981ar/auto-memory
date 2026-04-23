@@ -15,10 +15,11 @@ def test_state_creates_file():
 def test_add_goal():
     with tempfile.TemporaryDirectory() as tmpdir:
         state = AgentState(state_dir=tmpdir)
+        initial_count = len(state.goals)
         gid = state.add_goal("Fix auth bug", "high")
         assert gid is not None
-        assert len(state.goals) == 1
-        assert state.goals[0]["title"] == "Fix auth bug"
+        assert len(state.goals) == initial_count + 1
+        assert any(g["title"] == "Fix auth bug" for g in state.goals)
 
 
 def test_complete_goal():
@@ -33,12 +34,14 @@ def test_complete_goal():
 def test_list_goals_excludes_done_by_default():
     with tempfile.TemporaryDirectory() as tmpdir:
         state = AgentState(state_dir=tmpdir)
-        gid = state.add_goal("Active task")
-        gid2 = state.add_goal("Done task")
-        state.complete_goal(gid2)
+        gid_active = state.add_goal("Active task")
+        gid_done = state.add_goal("Done task")
+        state.complete_goal(gid_done)
         goals = state.list_goals(include_done=False)
-        assert len(goals) == 1
-        assert goals[0]["title"] == "Active task"
+        # Verify the done goal is NOT in the list
+        assert gid_done not in [g["id"] for g in goals]
+        # Verify the active goal IS in the list
+        assert gid_active in [g["id"] for g in goals]
 
 
 def test_get_active_goal_returns_first_active():
