@@ -1,6 +1,8 @@
 """recall-agent CLI -- autonomous memory-first agent."""
 import argparse
 import sys
+from .agent import RecallAgent
+from .state import AgentState
 
 
 def main() -> None:
@@ -20,6 +22,12 @@ def main() -> None:
     if not args.command:
         parser.print_help()
         sys.exit(0)
+    if args.command == "run":
+        state = AgentState()
+        agent = RecallAgent(state=state)
+        result = agent.run(args.goal, dry_run=args.dry_run)
+        print(result.summary)
+        sys.exit(0 if result.ok else 1)
     print(f"recall-agent: {args.command} called")
     sys.exit(0)
 
